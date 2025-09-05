@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { secureConfig } from './secureConfig';
 
 // DON'T DELETE THIS COMMENT
 // Follow these instructions when using this blueprint:
@@ -6,7 +7,16 @@ import { GoogleGenAI } from "@google/genai";
 //   - do not change this unless explicitly requested by the user
 
 // This API key is from Gemini Developer API Key, not vertex AI API Key
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+// API key is now encrypted for enhanced security
+function getSecureAI(): GoogleGenAI {
+  if (!secureConfig.isConfigured()) {
+    throw new Error('Gemini API key not configured');
+  }
+  
+  const decryptedApiKey = secureConfig.getDecryptedApiKey();
+  console.log(`Using encrypted Gemini API key: ${secureConfig.getMaskedKey()}`);
+  return new GoogleGenAI({ apiKey: decryptedApiKey });
+}
 
 export interface SentimentAnalysis {
   sentiment: 'positive' | 'neutral' | 'negative';
@@ -44,6 +54,7 @@ Analyze the sentiment of the text and provide a sentiment classification with co
 Respond with JSON in this format: 
 {'sentiment': 'positive' | 'neutral' | 'negative', 'confidence': number (0-1)}`;
 
+    const ai = getSecureAI();
     const response = await ai.models.generateContent({
       model: "gemini-2.5-pro",
       config: {
@@ -85,6 +96,7 @@ Look for words like 'urgent', 'critical', 'immediately', 'down', 'broken', 'emer
 Respond with JSON in this format: 
 { 'priority': 'urgent' | 'high' | 'normal' | 'low', 'confidence': number (0-1), 'reasons': string[] }`;
 
+    const ai = getSecureAI();
     const response = await ai.models.generateContent({
       model: "gemini-2.5-pro",
       config: {
@@ -127,6 +139,7 @@ Extract key information from customer support emails including contact details, 
 Respond with JSON in this format: 
 { 'contactDetails': { 'phone'?: string, 'altEmail'?: string, 'company'?: string }, 'requirements': string[], 'sentimentIndicators': string[], 'urgencyKeywords': string[] }`;
 
+    const ai = getSecureAI();
     const response = await ai.models.generateContent({
       model: "gemini-2.5-pro",
       config: {
@@ -204,6 +217,7 @@ Requirements:
 Respond with JSON in this format: { 'subject': string, 'content': string, 'confidence': number (0-1), 'tone': string }
     `;
 
+    const ai = getSecureAI();
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       config: {
