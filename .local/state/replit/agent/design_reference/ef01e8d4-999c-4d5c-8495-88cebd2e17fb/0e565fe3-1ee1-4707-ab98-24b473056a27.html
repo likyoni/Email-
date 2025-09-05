@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Communication Assistant Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(220 13% 97%);
+            --foreground: hsl(222 84% 5%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 5%);
+            --primary: hsl(221 83% 53%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221 83% 53%);
+            --radius: 0.5rem;
+            --font-sans: 'Inter', system-ui, sans-serif;
+        }
+        
+        .dark {
+            --background: hsl(222.2 84% 4.9%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222.2 84% 4.9%);
+            --card-foreground: hsl(210 40% 98%);
+            --primary: hsl(217.2 91.2% 59.8%);
+            --primary-foreground: hsl(222.2 84% 4.9%);
+            --secondary: hsl(217.2 32.6% 17.5%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217.2 32.6% 17.5%);
+            --muted-foreground: hsl(215 20.2% 65.1%);
+            --accent: hsl(217.2 32.6% 17.5%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 62.8% 30.6%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(217.2 32.6% 17.5%);
+            --input: hsl(217.2 32.6% 17.5%);
+            --ring: hsl(224.3 76.3% 94.1%);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: Header -->
+    <header class="border-b border-border bg-card px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-robot text-primary text-2xl"></i>
+                    <h1 class="text-xl font-semibold">AI Communication Assistant</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-1 text-sm text-muted-foreground">
+                    <i class="fas fa-circle text-green-500 text-xs"></i>
+                    <span>Connected to Gmail</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors">
+                    <i class="fas fa-sync-alt mr-2"></i>Sync Emails
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-medium">
+                        JS
+                    </div>
+                    <span class="text-sm font-medium hidden sm:block">John Smith</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 border-r border-border bg-card">
+            <div class="p-4">
+                <div class="space-y-4">
+                    <!-- Filter Section -->
+                    <div>
+                        <h3 class="text-sm font-medium mb-3">Filters</h3>
+                        <div class="space-y-2">
+                            <button class="w-full text-left px-3 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium">
+                                <i class="fas fa-inbox mr-2"></i>All Support Emails
+                            </button>
+                            <button class="w-full text-left px-3 py-2 rounded-md hover:bg-accent text-sm">
+                                <i class="fas fa-exclamation-triangle mr-2 text-red-500"></i>Urgent Priority
+                            </button>
+                            <button class="w-full text-left px-3 py-2 rounded-md hover:bg-accent text-sm">
+                                <i class="fas fa-clock mr-2 text-amber-500"></i>Pending Response
+                            </button>
+                            <button class="w-full text-left px-3 py-2 rounded-md hover:bg-accent text-sm">
+                                <i class="fas fa-check-circle mr-2 text-green-500"></i>Resolved
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Categories Section -->
+                    <div>
+                        <h3 class="text-sm font-medium mb-3">Sentiment</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between px-3 py-1">
+                                <span class="text-sm">Positive</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-xs">12</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3 py-1">
+                                <span class="text-sm">Neutral</span>
+                                <span class="bg-gray-100 text-gray-800 px-2 py-0.5 rounded text-xs">24</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3 py-1">
+                                <span class="text-sm">Negative</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-xs">8</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keywords Section -->
+                    <div>
+                        <h3 class="text-sm font-medium mb-3">Keywords</h3>
+                        <div class="space-y-1">
+                            <span class="inline-block bg-secondary text-secondary-foreground px-2 py-1 rounded text-xs">Support</span>
+                            <span class="inline-block bg-secondary text-secondary-foreground px-2 py-1 rounded text-xs">Query</span>
+                            <span class="inline-block bg-secondary text-secondary-foreground px-2 py-1 rounded text-xs">Request</span>
+                            <span class="inline-block bg-secondary text-secondary-foreground px-2 py-1 rounded text-xs">Help</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-hidden">
+            <div class="h-full flex">
+                <!-- @COMPONENT: EmailList -->
+                <div class="w-1/2 border-r border-border overflow-y-auto">
+                    <!-- Stats Header -->
+                    <div class="p-4 border-b border-border bg-muted/30">
+                        <div class="grid grid-cols-4 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-primary">44</div>
+                                <div class="text-xs text-muted-foreground">Total Today</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-red-600">8</div>
+                                <div class="text-xs text-muted-foreground">Urgent</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-amber-600">18</div>
+                                <div class="text-xs text-muted-foreground">Pending</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-green-600">18</div>
+                                <div class="text-xs text-muted-foreground">Resolved</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email List -->
+                    <div class="divide-y divide-border">
+                        <!-- Urgent Email Item -->
+                        <div class="p-4 hover:bg-accent cursor-pointer border-l-4 border-l-red-500 bg-red-50/30" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">URGENT</span>
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Negative</span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">2 min ago</span>
+                            </div>
+                            <div class="mb-2">
+                                <div class="font-medium text-sm mb-1" data-bind="email.sender">diana@client.co</div>
+                                <div class="text-sm font-medium text-foreground" data-bind="email.subject">Critical help needed for downtime</div>
+                            </div>
+                            <p class="text-sm text-muted-foreground line-clamp-2" data-bind="email.preview">Our servers are down, and we need immediate support. This is highly critical...</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center space-x-2 text-xs text-muted-foreground">
+                                    <i class="fas fa-phone"></i>
+                                    <span data-bind="email.phone">+1-555-0123</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-robot text-primary text-sm"></i>
+                                    <span class="text-xs text-primary">AI Response Ready</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- High Priority Email -->
+                        <div class="p-4 hover:bg-accent cursor-pointer border-l-4 border-l-amber-500" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-amber-500 text-white px-2 py-1 rounded text-xs font-medium">HIGH</span>
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Negative</span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">15 min ago</span>
+                            </div>
+                            <div class="mb-2">
+                                <div class="font-medium text-sm mb-1" data-bind="email.sender">bob@customer.com</div>
+                                <div class="text-sm font-medium text-foreground" data-bind="email.subject">Urgent request: system access blocked</div>
+                            </div>
+                            <p class="text-sm text-muted-foreground line-clamp-2" data-bind="email.preview">Despite multiple attempts, I cannot reset my password. The reset link doesn't seem to work...</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center space-x-2 text-xs text-muted-foreground">
+                                    <i class="fas fa-envelope"></i>
+                                    <span data-bind="email.alt_email">bob.backup@customer.com</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-robot text-primary text-sm"></i>
+                                    <span class="text-xs text-primary">AI Response Ready</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Normal Priority Email -->
+                        <div class="p-4 hover:bg-accent cursor-pointer border-l-4 border-l-blue-500" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">NORMAL</span>
+                                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs">Neutral</span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">1 hour ago</span>
+                            </div>
+                            <div class="mb-2">
+                                <div class="font-medium text-sm mb-1" data-bind="email.sender">eve@startup.io</div>
+                                <div class="text-sm font-medium text-foreground" data-bind="email.subject">Help required with account verification</div>
+                            </div>
+                            <p class="text-sm text-muted-foreground line-clamp-2" data-bind="email.preview">Do you support integration with third-party APIs? Specifically, I'm looking for CRM integration options...</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center space-x-2 text-xs text-muted-foreground">
+                                    <i class="fas fa-building"></i>
+                                    <span data-bind="email.company">TechStart Inc.</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-clock text-amber-500 text-sm"></i>
+                                    <span class="text-xs text-amber-600">Processing...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Positive Email -->
+                        <div class="p-4 hover:bg-accent cursor-pointer border-l-4 border-l-green-500" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-green-500 text-white px-2 py-1 rounded text-xs font-medium">LOW</span>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Positive</span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">2 hours ago</span>
+                            </div>
+                            <div class="mb-2">
+                                <div class="font-medium text-sm mb-1" data-bind="email.sender">alice@example.com</div>
+                                <div class="text-sm font-medium text-foreground" data-bind="email.subject">General query about subscription</div>
+                            </div>
+                            <p class="text-sm text-muted-foreground line-clamp-2" data-bind="email.preview">Thank you for the excellent service! I have a quick question about upgrading my subscription plan...</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center space-x-2 text-xs text-muted-foreground">
+                                    <i class="fas fa-star text-yellow-500"></i>
+                                    <span>Premium Customer</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-check-circle text-green-500 text-sm"></i>
+                                    <span class="text-xs text-green-600">Resolved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional emails for demonstration -->
+                        <div class="p-4 hover:bg-accent cursor-pointer border-l-4 border-l-blue-500" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">NORMAL</span>
+                                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs">Neutral</span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">3 hours ago</span>
+                            </div>
+                            <div class="mb-2">
+                                <div class="font-medium text-sm mb-1" data-bind="email.sender">support@service.com</div>
+                                <div class="text-sm font-medium text-foreground" data-bind="email.subject">Request for refund process clarification</div>
+                            </div>
+                            <p class="text-sm text-muted-foreground line-clamp-2" data-bind="email.preview">Could you clarify the steps involved in requesting a refund? I submitted one last week but have no update...</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center space-x-2 text-xs text-muted-foreground">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <span>Refund Request</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-robot text-primary text-sm"></i>
+                                    <span class="text-xs text-primary">AI Response Ready</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: EmailList -->
+
+                <!-- @COMPONENT: EmailDetail -->
+                <div class="w-1/2 flex flex-col">
+                    <!-- Email Detail Header -->
+                    <div class="p-6 border-b border-border bg-card">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h2 class="text-lg font-semibold mb-2" data-bind="selectedEmail.subject">Critical help needed for downtime</h2>
+                                <div class="flex items-center space-x-4 text-sm text-muted-foreground">
+                                    <span data-bind="selectedEmail.sender">diana@client.co</span>
+                                    <span data-bind="selectedEmail.timestamp">Today at 2:15 PM</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">URGENT</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Negative</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Extracted Information Cards -->
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="bg-secondary p-3 rounded-md">
+                                <div class="text-xs font-medium text-muted-foreground mb-1">Contact Info</div>
+                                <div class="text-sm">
+                                    <div data-bind="extractedInfo.phone">📞 +1-555-0123</div>
+                                    <div data-bind="extractedInfo.altEmail">✉️ diana.backup@client.co</div>
+                                </div>
+                            </div>
+                            <div class="bg-secondary p-3 rounded-md">
+                                <div class="text-xs font-medium text-muted-foreground mb-1">Key Details</div>
+                                <div class="text-sm">
+                                    <div data-bind="extractedInfo.issue">🔧 Server downtime</div>
+                                    <div data-bind="extractedInfo.urgency">⚡ Critical impact</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Content -->
+                    <div class="flex-1 p-6 overflow-y-auto">
+                        <div class="prose prose-sm max-w-none mb-6">
+                            <div class="bg-muted p-4 rounded-md" data-bind="selectedEmail.body" data-mock="true">
+                                <p>Dear Support Team,</p>
+                                <p>Our servers are down, and we need immediate support. This is highly critical as it's affecting our entire customer base. We've been experiencing this issue for the past 30 minutes.</p>
+                                <p>Please prioritize this request and get back to us as soon as possible. You can reach me at the phone number below if needed.</p>
+                                <p>Best regards,<br>Diana Johnson<br>IT Director<br>Client Corp</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Generated Response -->
+                        <div class="border border-border rounded-lg">
+                            <div class="bg-primary/10 px-4 py-3 border-b border-border">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-robot text-primary"></i>
+                                        <h3 class="font-semibold">AI Generated Response</h3>
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Ready to Send</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-sm text-muted-foreground hover:text-foreground" data-event="click:editResponse">
+                                            <i class="fas fa-edit mr-1"></i>Edit
+                                        </button>
+                                        <button class="text-sm text-muted-foreground hover:text-foreground" data-event="click:regenerateResponse">
+                                            <i class="fas fa-sync-alt mr-1"></i>Regenerate
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <div class="prose prose-sm max-w-none" data-bind="aiResponse.content" data-mock="true">
+                                    <p><strong>Subject:</strong> Re: Critical help needed for downtime - Immediate Response</p>
+                                    <p>Dear Diana,</p>
+                                    <p>Thank you for reaching out, and I sincerely apologize for the server downtime you're experiencing. I understand how critical this situation is for your business and customer operations.</p>
+                                    <p>I've immediately escalated your case to our emergency response team (Ticket #SR-2024-0305-001). Our senior engineers are investigating the issue and will contact you within the next 15 minutes at +1-555-0123.</p>
+                                    <p>In the meantime, please try the following temporary measures:</p>
+                                    <ul>
+                                        <li>Check if your backup systems can handle critical operations</li>
+                                        <li>Monitor our status page at status.ourservice.com for real-time updates</li>
+                                        <li>Document any specific error messages for our technical team</li>
+                                    </ul>
+                                    <p>I will personally monitor this case and ensure you receive updates every 30 minutes until resolution. Please don't hesitate to call our emergency line at 1-800-SUPPORT if you need immediate assistance.</p>
+                                    <p>Best regards,<br>AI Support Assistant<br>Priority Escalation Team</p>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                                    <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+                                        <i class="fas fa-check-circle text-green-500"></i>
+                                        <span>Empathetic tone detected</span>
+                                        <i class="fas fa-check-circle text-green-500"></i>
+                                        <span>Context-aware content</span>
+                                        <i class="fas fa-check-circle text-green-500"></i>
+                                        <span>Professional formatting</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="bg-secondary text-secondary-foreground px-4 py-2 rounded-md text-sm hover:bg-secondary/80 transition-colors" data-event="click:saveResponse">
+                                            Save Draft
+                                        </button>
+                                        <button class="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm hover:bg-primary/90 transition-colors" data-event="click:sendResponse">
+                                            <i class="fas fa-paper-plane mr-2"></i>Send Response
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: EmailDetail -->
+            </div>
+
+            <!-- @COMPONENT: AnalyticsModal -->
+            <div id="analyticsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+                <div class="flex items-center justify-center min-h-screen p-4">
+                    <div class="bg-card rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="p-6 border-b border-border">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-xl font-semibold">Analytics Dashboard</h2>
+                                <button class="text-muted-foreground hover:text-foreground" onclick="closeAnalytics()">
+                                    <i class="fas fa-times text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Email Volume Chart -->
+                                <div class="bg-secondary p-4 rounded-lg">
+                                    <h3 class="font-semibold mb-4">Email Volume (Last 7 Days)</h3>
+                                    <canvas id="emailVolumeChart" width="400" height="200"></canvas>
+                                </div>
+                                
+                                <!-- Sentiment Distribution -->
+                                <div class="bg-secondary p-4 rounded-lg">
+                                    <h3 class="font-semibold mb-4">Sentiment Distribution</h3>
+                                    <canvas id="sentimentChart" width="400" height="200"></canvas>
+                                </div>
+                                
+                                <!-- Response Time -->
+                                <div class="bg-secondary p-4 rounded-lg">
+                                    <h3 class="font-semibold mb-4">Average Response Time</h3>
+                                    <div class="text-3xl font-bold text-primary mb-2">12.5 min</div>
+                                    <div class="text-sm text-muted-foreground">18% improvement from last week</div>
+                                </div>
+                                
+                                <!-- Resolution Rate -->
+                                <div class="bg-secondary p-4 rounded-lg">
+                                    <h3 class="font-semibold mb-4">Resolution Rate</h3>
+                                    <div class="text-3xl font-bold text-green-600 mb-2">94.2%</div>
+                                    <div class="text-sm text-muted-foreground">2.1% increase from last week</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: AnalyticsModal -->
+        </main>
+    </div>
+
+    <!-- Floating Analytics Button -->
+    <button onclick="openAnalytics()" class="fixed bottom-6 right-6 bg-primary text-primary-foreground p-4 rounded-full shadow-lg hover:bg-primary/90 transition-colors">
+        <i class="fas fa-chart-bar text-xl"></i>
+    </button>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Analytics Modal Functions
+            window.openAnalytics = function() {
+                document.getElementById('analyticsModal').classList.remove('hidden');
+                initCharts();
+            };
+
+            window.closeAnalytics = function() {
+                document.getElementById('analyticsModal').classList.add('hidden');
+            };
+
+            // Initialize Charts
+            function initCharts() {
+                // Email Volume Chart
+                const emailCtx = document.getElementById('emailVolumeChart');
+                if (emailCtx) {
+                    new Chart(emailCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                            datasets: [{
+                                label: 'Emails Received',
+                                data: [32, 45, 38, 52, 41, 28, 35],
+                                borderColor: 'hsl(221 83% 53%)',
+                                backgroundColor: 'hsla(221 83% 53% / 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Sentiment Chart
+                const sentimentCtx = document.getElementById('sentimentChart');
+                if (sentimentCtx) {
+                    new Chart(sentimentCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Positive', 'Neutral', 'Negative'],
+                            datasets: [{
+                                data: [12, 24, 8],
+                                backgroundColor: [
+                                    'hsl(142 71% 45%)',
+                                    'hsl(210 40% 80%)',
+                                    'hsl(0 84% 60%)'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Email interaction handlers
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-event]')) {
+                    const action = e.target.closest('[data-event]').dataset.event;
+                    console.log('Action triggered:', action);
+                    // TODO: Implement specific action handlers
+                }
+            });
+
+            // Mock real-time updates
+            setInterval(function() {
+                // TODO: Implement real-time email polling and updates
+                console.log('Checking for new emails...');
+            }, 30000);
+        })();
+    </script>
+</body>
+</html>
