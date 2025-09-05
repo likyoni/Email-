@@ -8,9 +8,9 @@ import cron from 'node-cron';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Mock user for demo purposes - in real app, use authentication
-  const DEMO_USER_ID = "demo-user";
+  let DEMO_USER_ID: string;
   
-  // Ensure demo user exists
+  // Ensure demo user exists and get the correct ID
   try {
     let demoUser = await storage.getUserByUsername("demo");
     if (!demoUser) {
@@ -24,8 +24,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     }
+    DEMO_USER_ID = demoUser.id;
+    console.log(`Using demo user ID: ${DEMO_USER_ID}`);
   } catch (error) {
     console.error("Error creating demo user:", error);
+    throw error;
   }
 
   // Get all emails for the dashboard
